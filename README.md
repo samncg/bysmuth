@@ -9,7 +9,7 @@ A lossless music player for Android. The cover melts into the rest of the screen
   <img src="docs/library.webp" width="24%" alt="The library, with covers behind a glass tab bar">
 </p>
 
-> **Early version.** It works on my phone, but there is no finished app to download yet. For now you [build it yourself](#build-it).
+> **Early version.** It works on my phone, but there is no finished app to download yet. For now you [build it yourself](#build-it), or [try the concept in your browser](https://samncg.github.io/bysmuth/).
 
 The artists, covers and lyrics in these pictures are invented.
 
@@ -95,15 +95,13 @@ Without setup, the app builds normally and hides everything about Spotify. To us
 
 The sound comes from the Spotify app, so Bysmuth can't promise lossless playback there, and the equalizer doesn't apply.
 
-## The concept, in a browser
+## The concept, in your browser
 
-Before the app there was an interactive concept. It has made-up albums, plays music made in the browser, and lets you import your own files, which never leave your computer. With Python installed:
+**[Try it here](https://samncg.github.io/bysmuth/)**, best in Chrome or Edge.
 
-```
-python -m http.server 4174 --directory concept-glass
-```
+This interactive concept came before the app. It has made-up albums, plays music made in the browser, and lets you import your own files, which never leave your device. The app has moved on since, so some things look different there.
 
-Then open <http://localhost:4174> in Chrome or Edge. The very first idea, brushed metal like an old console, is in `concept`.
+To run it from this repository, with Python installed, use `python -m http.server 4174 --directory concept-glass` and open <http://localhost:4174>. The very first idea, brushed metal like an old console, is in `concept`.
 
 ## What's where
 
