@@ -1,0 +1,17 @@
+* text=auto eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.aar binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.flac binary
+*.ogg binary
+*.oga binary
+*.opus binary
+*.m4a binary
+*.mp3 binary
+*.aiff binary
+*.wav binary

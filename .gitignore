@@ -1,0 +1,8 @@
+# Tools on this computer
+.claude/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# The Android app has its own list in android/.gitignore

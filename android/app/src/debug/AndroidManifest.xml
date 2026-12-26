@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets a computer over USB press this app's own buttons. See Driver.kt. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name=".Driver" android:authorities="${applicationId}.driver" android:exported="false" />
+    </application>
+</manifest>

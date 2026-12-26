@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bysmuth glass concept</title>
+<meta name="claude:search" content="An interactive concept for an Android music player in the style of Apple Music, with liquid glass controls that refract what is behind them. The cover art melts into a blurred background that fades to white or black with the theme. Import your own songs or a folder and they play on your device. Also: music app mockup, lossless player prototype, now playing screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M11.1 2.9a1.5 1.5 0 0 1 1.8 0l7.5 5.8c.4.3.6.7.6 1.2v9.4c0 .9-.8 1.7-1.7 1.7h-3.6c-.6 0-1-.4-1-1v-4.6c0-.5-.4-.9-.9-.9h-3.6c-.5 0-.9.4-.9.9V20c0 .6-.4 1-1 1H4.7C3.800 21 3 20.200 3 19.300V9.900c0-.5.2-.9.6-1.200z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M7 2.500h10M5 5.500h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path fill-rule="evenodd" d="M5.500 8h13A2.500 2.500 0 0 1 21 10.500v8a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 18.500v-8A2.500 2.500 0 0 1 5.500 8zM12 10.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 3a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.700"/><path d="M15.600 15.600L21 21"/></g></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M3.500 7h7M17.500 7h3M3.500 17h3M13.500 17h7"/><circle cx="14" cy="7" r="2.700" fill="none"/><circle cx="10" cy="17" r="2.700" fill="none"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.300c0-1.100 1.200-1.700 2.100-1.200l12 7.700c.9.500.9 1.800 0 2.400l-12 7.700c-.9.500-2.100-.1-2.100-1.200z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3.500" width="5" height="17" rx="1.500"/><rect x="14" y="3.500" width="5" height="17" rx="1.500"/></symbol>
+  <symbol id="i-next" viewBox="0 0 28 24"><path d="M2 5.700c0-.9 1-1.500 1.800-1L13 10.600V5.700c0-.9 1-1.500 1.800-1l10.400 6.500c.7.400.7 1.300 0 1.700l-10.400 6.400c-.8.500-1.800 0-1.800-1v-4.900l-9.200 5.900c-.8.500-1.800 0-1.800-1z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 28 24"><path transform="matrix(-1 0 0 1 28 0)" d="M2 5.700c0-.9 1-1.500 1.800-1L13 10.600V5.700c0-.9 1-1.500 1.800-1l10.400 6.500c.7.400.7 1.300 0 1.700l-10.400 6.400c-.8.500-1.800 0-1.800-1v-4.900l-9.200 5.900c-.8.500-1.800 0-1.800-1z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.500L7.500 12l7.500 7.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.600l2.800 6 6.500.8-4.800 4.500 1.300 6.500L12 17.200l-5.800 3.200 1.300-6.500L2.700 9.400l6.500-.8z" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" fill="var(--sf,none)"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11.500M9 12h11.500M9 18h11.500M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 11V9.500A3.500 3.500 0 0 1 7.500 6H20m-3-3l3 3-3 3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H4m3 3l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.500c1.500 0 2.700.8 3.500 2l4 6c.8 1.200 2 2 3.500 2H21m-3-3l3 3-3 3M3 17h3.500c1.500 0 2.700-.8 3.500-2m4-6c.8-1.200 2-2 3.500-2H21m-3-3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 15V4m-4 4l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.500A2.500 2.500 0 0 1 5.500 5h3.300c.6 0 1.200.3 1.600.700L12 7.500h6.500A2.500 2.500 0 0 1 21 10v7a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17z" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.500h16M9 6V4.500C9 3.700 9.700 3 10.500 3h3c.8 0 1.500.7 1.500 1.500V6m3 .5l-.800 12.300c-.1 1.200-1 2.200-2.300 2.200H9.100c-1.300 0-2.200-1-2.300-2.200L6 6.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2.100"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main>
+  <section id="about">
+    <h1>Bysmuth</h1>
+    <p>A concept for an Android music player. Cover art melts into the screen behind it, and the controls are glass that bends whatever they float over.</p>
+    <h2>Things to try</h2>
+    <ul id="tries">
+      <li data-t="own">Import your own songs, or a whole folder</li>
+      <li data-t="open">Open the player and pause it to see the cover pull in</li>
+      <li data-t="hold">Hold the cover, then drag a glass lens across it</li>
+      <li data-t="swipe">Swipe the cover sideways to change song</li>
+      <li data-t="look">Switch between light and dark in Settings</li>
+      <li data-t="cd">Turn on CD mode in Settings or the player menu</li>
+      <li data-t="lens">Drag along the tab bar and look through the lens</li>
+    </ul>
+    <p class="fine">Your files stay on this device and are never uploaded. The sample artists are invented, their music is generated in your browser, and Spotify is simulated. Glass on the bars and menus needs Chrome, Edge or another Chromium browser.</p>
+  </section>
+
+  <div id="phone"><div id="screen">
+    <div id="pages">
+      <section class="page" id="home" aria-label="Home"></section>
+      <section class="page" id="library" aria-label="Library"></section>
+      <section class="page" id="search" aria-label="Search"></section>
+      <section class="page" id="settings" aria-label="Settings"></section>
+      <section class="page push" id="detail" aria-label="Album" inert></section>
+    </div>
+    <button class="round" id="back" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <button class="round" id="more" aria-label="More options" aria-haspopup="menu"><svg><use href="#i-more"/></svg></button>
+
+    <div id="dock">
+      <div id="mini">
+        <button id="miniOpen" aria-label="Open player"><span id="miniArt"></span><span class="t"><b id="mTitle"></b><small id="mArtist"></small></span></button>
+        <button id="mPlay" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+        <button id="mNext" aria-label="Next track"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <nav id="tabs" aria-label="Main"><i id="pill"></i>
+        <button data-p="home"><svg><use href="#i-home"/></svg>Home</button>
+        <button data-p="library"><svg><use href="#i-library"/></svg>Library</button>
+        <button data-p="search"><svg><use href="#i-search"/></svg>Search</button>
+        <button data-p="settings"><svg><use href="#i-settings"/></svg>Settings</button>
+      </nav>
+      <i id="lens"></i>
+    </div>
+
+    <section id="np" aria-label="Now Playing" inert>
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <img class="sleeve" alt="" hidden><img class="sleeve" alt="" hidden>
+      <button id="grab" aria-label="Close player"></button>
+      <i id="mag"></i>
+      <div id="ctl">
+        <div class="who"><div><b id="nTitle"></b><span id="nArtist"></span></div><button id="fav" class="orb" aria-label="Favorite" aria-pressed="false"><svg><use href="#i-star"/></svg></button><button id="npMore" class="orb" aria-label="Song options" aria-haspopup="menu"><svg><use href="#i-more"/></svg></button></div>
+        <div class="slide" id="scrub"></div>
+        <div class="times"><span id="tEl">0:00</span><span id="tQ"></span><span id="tRe">0:00</span></div>
+        <div class="trans">
+          <button id="prev" aria-label="Previous song"><svg><use href="#i-prev"/></svg></button>
+          <button id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+          <button id="next" aria-label="Next song"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="tools">
+          <button id="shuf" aria-label="Shuffle" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
+          <button id="rep" aria-label="Repeat off" aria-pressed="false"><svg><use href="#i-repeat"/></svg><sup></sup></button>
+          <button id="queueBtn" aria-label="Queue" aria-pressed="false"><svg><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+      <div id="queue" inert><h3>Queue</h3><div class="scroll" id="qRows"></div></div>
+    </section>
+
+    <div id="scrim" hidden></div>
+    <div id="menu" role="menu" hidden></div>
+    <div id="sheet" role="dialog" aria-label="New playlist" inert></div>
+    <div id="toast" role="status"></div>
+    <div id="drop" hidden>Drop your music here</div>
+    <div id="status" aria-hidden="true"><span>9:41</span><i></i><svg viewBox="0 0 66 14"><g fill="currentColor"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="4.600" y="6.500" width="3" height="6.500" rx="1"/><rect x="9.200" y="3.500" width="3" height="9.500" rx="1"/><rect x="13.800" y="1" width="3" height="12" rx="1"/><path d="M29.500 2.200c2.700 0 5.200 1 7.100 2.800l-1.600 1.700a8 8 0 0 0-11 0L22.400 5a10.300 10.300 0 0 1 7.100-2.800zm0 4.200c1.600 0 3 .6 4.100 1.600l-1.700 1.700a3.600 3.600 0 0 0-4.800 0L25.400 8a6 6 0 0 1 4.100-1.600zm0 4.100c.6 0 1.100.2 1.500.6l-1.500 1.600-1.500-1.600c.4-.4.900-.6 1.500-.6z"/><rect x="43" y="1.500" width="20" height="11" rx="3.400"/><rect x="64" y="5" width="1.600" height="4" rx=".8"/></g></svg></div>
+    <input type="file" id="files" accept="audio/*,.flac,.m4a,.opus,.ogg" multiple hidden>
+    <input type="file" id="folder" webkitdirectory multiple hidden>
+  </div></div>
+</main>
+<script src="library.js"></script>
+<script src="audio.js"></script>
+<script src="glass.js"></script>
+<script src="melt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
