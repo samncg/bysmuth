@@ -109,7 +109,8 @@
     $('#smp').onclick = e => { st.samples = !st.samples; e.currentTarget.setAttribute('aria-checked', st.samples); save(); home(); library(); hits(); };
     if (n) { let sure = false; $('#wipe').onclick = e => { if (!sure) { sure = true; e.currentTarget.textContent = `Tap again to remove ${count(n)}`; return; } drop(own()); toast('Imported music removed'); }; } signal();
   }
-  function cdMode(on) { st.cd = on; screen_.classList.toggle('cd', on); $('#cdSw')?.setAttribute('aria-checked', on); barTone(); if (on) tried('cd'); save(); }
+  const light = () => { if (st.cd && gl) screen_.style.setProperty('--light', `url(${gl.light()})`); };
+  function cdMode(on) { st.cd = on; screen_.classList.toggle('cd', on); light(); $('#cdSw')?.setAttribute('aria-checked', on); barTone(); if (on) tried('cd'); save(); }
   // says plainly when the sound is, and is not, lossless
   function signal() {
     if (!$('#sV')) return; const a = specs(cur()), sp = isSp(a), tn = st.bass || st.treble; $('#tone').classList.toggle('off', sp); let v, w, p = tn ? 'Bass or treble applied' : 'Untouched', o = { usb: a.khz ? `USB DAC at ${a.khz} kHz` : 'USB DAC', wired: 'Headphones at 48 kHz', bt: 'Bluetooth, compressed' }[st.out];
@@ -160,7 +161,7 @@
     leave(el, '', [{ transform: `translateX(${o}px)`, opacity: 1 - Math.min(1, Math.abs(o) / 100), filter: 'blur(0)' }, { transform: `translateX(${o - 30 * d}px)`, opacity: 0, filter: 'blur(5px)' }]);
     el.textContent = text; el.animate([{ transform: `translateX(${40 * d}px)`, opacity: 0, filter: 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { ...IN, delay: 90 + delay });
   }
-  function swapArt(m, d) { const c = getComputedStyle(m); leave(m, `height:42px;background:${c.backgroundImage} center/cover;border-radius:${c.borderTopLeftRadius};corner-shape:${c.cornerTopLeftShape || 'round'};`, [{ translate: '0', scale: 1, opacity: 1 }, { translate: `${-16 * d}px`, scale: .6, opacity: 0 }]); m.animate([{ translate: `${16 * d}px`, scale: .6, opacity: 0 }, { translate: '0', scale: 1, opacity: 1 }], { ...IN, delay: 40 }); }
+  function swapArt(m, d) { const c = getComputedStyle(m); leave(m, `height:42px;background:${c.backgroundImage} center/cover;border-radius:${c.borderTopLeftRadius};corner-shape:${c.cornerTopLeftShape || 'round'};mask:${c.maskImage};`, [{ translate: '0', scale: 1, opacity: 1 }, { translate: `${-16 * d}px`, scale: .6, opacity: 0 }]); m.animate([{ translate: `${16 * d}px`, scale: .6, opacity: 0 }, { translate: '0', scale: 1, opacity: 1 }], { ...IN, delay: 40 }); }
   // the skip arrows run one place along: the front one leaves, a new one arrives behind
   const TRI = '<path d="M2 5.7c0-.9 1-1.500 1.800-1l10.400 6.500c.7.400.7 1.300 0 1.700l-10.400 6.400c-.8.500-1.800 0-1.800-1z"/>', skipBtns = { 1: ['#next', '#mNext'], '-1': ['#prev'] };
   for (const d in skipBtns) for (const id of skipBtns[d]) $(id).innerHTML = `<svg viewBox="0 0 28 24" class="skip${d < 0 ? ' back' : ''}"><g>${TRI}</g><g>${TRI}</g><g>${TRI}</g></svg>`;
@@ -173,7 +174,7 @@
   function playItems(items, i, from) { if (items === st.src && i === st.qi && st.ready) return toggle(); st.src = items; st.q = items.slice(); st.from = from; st.order = null; setTrack(i, true, 1); }
   async function setTrack(i, play, dir) {
     const old = st.qi, tk = st.token = {}; st.qi = i; audio(); st.ready = false; st.pos = 0; deck.unload(); if (play) st.playing = true; st.dir = dir ?? (i >= old ? 1 : -1);
-    if (cur().track !== st.last && !calm) { st.glide = st.fr; if (!isSp(cur().album)) { if (cur().album === show.album && !show.moved && !show.x) { st.jv = 11 * st.dir; st.kick = 21 * st.dir; } else st.kick = 7 * st.dir; } }
+    if (cur().track !== st.last && !calm) { st.glide = st.fr; if (!isSp(cur().album)) { if (cur().album === show.album && !show.moved && !show.x) { st.jv = 11 * st.dir; st.kick = 10 * st.dir; } else st.kick = 4 * st.dir; } }
     if (!show.moved) slideTo(cur().album, st.dir); show.moved = false; ui();
     const hurry = performance.now() - (st.at || -1e4) < 450; st.at = performance.now(); if (hurry) { await sleep(180); if (tk !== st.token) return; }   // skipping fast: only load where it stops
     let u; try { u = await BY.source(cur().track); } catch (e) { return deck.onerror(); } if (tk !== st.token) return; deck.load(u, st.pos); st.ready = true; if (st.playing) deck.play();
@@ -324,7 +325,7 @@
   albums.forEach(a => a.tracks.forEach(t => byId.set(t.id, { album: a, track: t }))); lists.forEach(l => { if (!l.star) l.sample = true; });
   if (Array.isArray(kept.lists) && kept.lists[0]?.star) lists = kept.lists.map(l => ({ title: String(l.title), star: l.star, colors: l.colors, sample: l.sample, items: (l.ids || []).map(i => byId.get(i)).filter(Boolean) })); lists.forEach(dressList);
   BY.genres[BY.genres.length - 1] = ['Imported', '#5a5f6e']; relook(); if (own().length) { st.q = itemsOf(own()[0]); st.qi = 0; st.from = own()[0].title; } else st.pos = 21;
-  home(); library(); search(); settings(); screen_.classList.toggle('cd', st.cd);
+  home(); library(); search(); settings(); screen_.classList.toggle('cd', st.cd); light();
   const scrub = slider($('#scrub'), { label: 'Position in song', min: 0, max: len, step: .1, key: 5, quiet: true, text: mmss, get: () => clamp(st.pos / len() + st.glide) * len(), set: v => { st.glide = 0; st.pos = v; }, commit: v => seekTo(v) });
   show.album = cur().album; tex(show.album); ui(); go('home');
 
@@ -338,7 +339,7 @@
     { L.w = (tabs.offsetWidth - 10) / 4; const i = tb.findIndex(b => b.dataset.p === st.page); if (!L.down) { L.to = tabX(i); hov = i; } if (!L.init) { L.x = L.to; L.init = 1; } L.v += ((L.to - L.x) * 420 - L.v * 32) * dt; L.x += L.v * dt; if (calm) { L.x = L.to; L.v = 0; } const act = L.down || Math.abs(L.to - L.x) > 2 || now < (L.until || 0) ? 1 : 0; L.a += (act - L.a) * ease(act ? 22 : 9); L.s += ((L.down ? 1.22 : 1) - L.s) * ease(13); const sq = clamp(Math.abs(L.v) / 2600, 0, .28);
       if (!lens.style.width || L.ow !== L.w) { L.ow = L.w; lens.style.width = Math.round(L.w) + 'px'; } lens.style.transform = `translateX(${L.x.toFixed(2)}px) scale(${(L.s * (1 + sq)).toFixed(3)},${(L.s * (1 - sq * .7)).toFixed(3)})`; lens.style.opacity = L.a < .01 ? 0 : L.a.toFixed(3); lens.style.visibility = L.a < .01 ? 'hidden' : 'visible'; pill.style.transform = `translateX(${(L.x - 5).toFixed(2)}px)`; pill.style.opacity = 1 - L.a; tb.forEach((b, j) => b.classList.toggle('sel', j === hov)); }
     // the disc takes a moment to get up to speed, and to stop
-    st.disc += (+st.cd - st.disc) * ease(calm ? 99 : 9); if (Math.abs(+st.cd - st.disc) < .004) st.disc = +st.cd; st.rpm += ((st.playing && !calm ? 2.7 : 0) - st.rpm) * ease(2.6); st.kick -= st.kick * ease(4.5); st.spin = (st.spin + (st.rpm + st.kick) * dt) % 6.283185; st.jv -= (st.jolt * 81 + st.jv * 18) * dt; st.jolt += st.jv * dt; if (Math.abs(st.jolt) + Math.abs(st.jv) < .003) st.jolt = st.jv = 0; if (st.cd) $('#miniArt').style.transform = isSp(cur().album) ? '' : `rotate(${st.spin.toFixed(3)}rad)`; else if (st.disc) $('#miniArt').style.transform = '';
+    st.disc += (+st.cd - st.disc) * ease(calm ? 99 : 9); if (Math.abs(+st.cd - st.disc) < .004) st.disc = +st.cd; st.rpm += ((st.playing && !calm ? .8 : 0) - st.rpm) * ease(2.6); st.kick -= st.kick * ease(4.5); st.spin = (st.spin + (st.rpm + st.kick) * dt) % 6.283185; st.jv -= (st.jolt * 81 + st.jv * 18) * dt; st.jolt += st.jv * dt; if (Math.abs(st.jolt) + Math.abs(st.jv) < .003) st.jolt = st.jv = 0; if (st.cd) $('#miniArt').style.transform = isSp(cur().album) ? '' : `rotate(${st.spin.toFixed(3)}rad)`; else if (st.disc) $('#miniArt').style.transform = '';
     // the player opens as one movement: the small cover grows, then melts
     if (!st.kHold) { st.kv += ((st.kTo - st.k) * 230 - st.kv * 27) * dt; st.k += st.kv * dt; if (calm || Math.abs(st.kTo - st.k) + Math.abs(st.kv) < .002) { st.k = st.kTo; st.kv = 0; } } const k = clamp(st.k), vis_ = k > .002;
     np.style.visibility = vis_ ? 'visible' : 'hidden'; const dk = $('#dock'); mini.style.opacity = clamp(1 - k * 5); mini.style.visibility = k > .2 ? 'hidden' : ''; if (st.refocus && k < .15) { st.refocus = false; $('#miniOpen').focus({ preventScroll: true, focusVisible: false }); } tabs.style.transform = `translateY(${k * 130}px)`; if (k > 0) lens.style.opacity = 0;
@@ -351,7 +352,7 @@
       const J = st.jolt * k, A = geo(a, show.x - J * .09), O = o && geo(o, show.x + show.bo); mag.a += ((mag.on ? 1 : 0) - mag.a) * ease(mag.on ? 16 : 11); mag.x += (mag.tx - mag.x) * ease(24); mag.y += (mag.ty - mag.y) * ease(24); const mg_ = $('#mag'); mg_.style.opacity = mag.a.toFixed(3); mg_.style.transform = `translate(${mag.x - 68}px,${mag.y - 68}px) scale(${(.5 + .5 * mag.a).toFixed(3)})`;
       if (gl) {
         gl.scene({ w: W, h: H, dpr: Math.min(2, devicePixelRatio || 1), a: A, ta: tex(a), plainA: isSp(a) || !texs.get(a)?.t ? 1 : Math.max(st.disc, Math.min(1, Math.abs(J) * 1.2)), b: O, tb: o && tex(o), plainB: o && (isSp(o) || !texs.get(o)?.t ? 1 : st.disc), melt: lab ? 1 : clamp(k * 1.5 - .5), row: lab ? 1 - smooth(clamp(k * 1.6)) : 0, theme: dark() ? [0, 0, 0] : [1, 1, 1], fade: dark() ? [mix(H, cy0 - 230, k), mix(H * 1.2, cy0 + 175, k)] : [mix(H, cy0 - 215, k), mix(H * 1.2, cy0 + 190, k)], time: T });
-        if (st.disc > 0) { const R = Math.min(W / 2 - 24, (cy0 - 26 - top - 26) / 2), y = top + 30 + (cy0 - 26 - top - 30) / 2; gl.discs([[a, show.x], o && [o, show.x + show.bo]].filter(d => d && !isSp(d[0])).map(([al, x]) => ({ x: mix(l + 33, W / 2, k) + (x - J * .05) * W, y: mix(t + 30, y, k), r: mix(21, R, k) * (.9 + .1 * st.disc) * (1 - Math.abs(J) * .1), rx: -st.tilt[1] * .16 * k, ry: st.tilt[0] * .2 * k - J * .9, spin: st.spin + x * W / R, tex: texs.get(al)?.t, alpha: st.disc })), st.tilt); }
+        if (st.disc > 0) { const R = Math.min(W / 2 - 24, (cy0 - 26 - top - 26) / 2), y = top + 30 + (cy0 - 26 - top - 30) / 2; gl.discs([[a, show.x], o && [o, show.x + show.bo]].filter(d => d && !isSp(d[0])).map(([al, x]) => ({ x: mix(l + 33, W / 2, k) + (x - J * .05) * W, y: mix(t + 30, y, k), r: mix(21, R, k) * (.9 + .1 * st.disc) * (1 - Math.abs(J) * .1), rx: -st.tilt[1] * .16 * k, ry: st.tilt[0] * .2 * k - J * .9, spin: st.spin + x * W / R, tex: texs.get(al)?.t, alpha: st.disc }))); }
         const qo = +getComputedStyle($('#queue')).opacity, boxes = []; for (const [el, op] of traced) { const on = el.id === 'queue' ? qo : el.id === 'mag' ? mag.a : clamp(k * 2.4 - 1.2) * (el.className.includes('tools') ? 1 : 1 - qo); if (on < .01) continue; const r = el.getBoundingClientRect(), z = r.width * sc / el.offsetWidth, s = op.s || (op.s = BY.glass.shape(el)); boxes.push({ ...op, x: (r.left - B.left) * sc, y: (r.top - B.top) * sc, w: r.width * sc, h: r.height * sc, rx: s.rx * z, ry: s.ry * z, n: s.n, rim: op.rim * z, height: op.height * z, depth: op.depth * z, on }); }
         gl.glass(boxes, [BY.glass.P.bend, BY.glass.P.fringe, BY.glass.P.frost]);
       }

@@ -6,8 +6,9 @@
    cover with its edges already extended, sampled with a cubic filter so no blocks
    show.
    In CD mode the picture behind is all blur, and a disc printed with the cover is
-   drawn on top. Its rainbow comes from the real groove spacing of a CD, so it stays
-   with the light while the print turns underneath.
+   drawn on top, with the clear middle, mirror band and rim of a real CD. Its rainbow
+   is calculated from the real groove spacing of a CD, once, and stays with the light
+   while the print turns underneath.
    The last pass traces the player's glass: every pixel bends nine wavelengths by
    Snell's law, each with its own refractive index, and adds them back up. */
 (function () {
@@ -41,25 +42,54 @@ void main(){
   const DISC_VS = `#version 300 es
 precision highp float; in vec2 aP; uniform vec2 uRes,uC; uniform float uR,uPad; uniform mat3 uM; out vec2 vL; out vec3 vPos;
 void main(){ vL=aP*uPad; vec3 p=uM*vec3(vL*uR,0.); vPos=p+vec3(uC.x-.5*uRes.x,.5*uRes.y-uC.y,0.); float w=1.-p.z/1100.; vec2 c=vec2(uC.x/uRes.x*2.-1.,1.-uC.y/uRes.y*2.); gl_Position=vec4(c*w+p.xy*2./uRes,0.,w); }`;
-  const DISC = `#version 300 es
-precision highp float; in vec2 vL; in vec3 vPos; out vec4 o; uniform mat3 uM; uniform vec2 uTilt; uniform float uSpin,uBlank,uAlpha,uShadow; uniform sampler2D uArt,uNoise;
-vec3 spectral(float w){ float x=(w-400.)/300.; vec3 y=vec3(3.545,2.867,2.294)*(x-vec3(.695,.494,.283)); return clamp(1.-y*y-vec3(.023,.159,.535),0.,1.)*smoothstep(-.06,.04,x)*smoothstep(1.06,.96,x); }
+  // How the light falls on a disc, worked out once. A CD's track is a spiral with 1.6 micrometres between its turns, so it splits light like a fine
+  // comb: from each of two long lamps it sends on the colour whose waves fit the detour across the track, where lamp, spot and eye line up with the middle.
+  const LIGHT = `#version 300 es
+precision highp float; out vec4 o;
+vec3 spectrum(float w){ if(w<382.||w>718.)return vec3(0.); float x=(w-400.)/300.; vec3 y=vec3(3.545,2.867,2.294)*(x-vec3(.695,.494,.283)); return clamp(1.-y*y-vec3(.023,.159,.535),0.,1.)*smoothstep(-.06,.04,x)*smoothstep(1.06,.96,x); }
+vec2 way(float d,float far){ return vec2(cos(radians(d)),sin(radians(d)))*far; }
 void main(){
-  float r=length(vL), aa=max(fwidth(r),1e-4);
-  if(uShadow>0.){ float a=smoothstep(1.+uShadow,1.-uShadow*1.4,r)*uAlpha; o=vec4(vec3(.05,.06,.12)*a,a); return; }
-  float A=smoothstep(1.,1.-1.6*aa,r)*smoothstep(.125-aa,.125+aa,r); if(A<.004)discard;
-  vec2 rd=vL/r, td=vec2(-rd.y,rd.x); vec3 V=normalize(vec3(0.,0.,1100.)-vPos), R3=uM*vec3(rd,0.), T3=uM*vec3(td,0.);
-  float c=cos(uSpin), s=sin(uSpin); vec2 q=vec2(c*vL.x-s*vL.y,s*vL.x+c*vL.y); float g=textureLod(uNoise,vec2(atan(q.y,q.x)/6.28318*3.,r*1.93),0.).r-.5;
-  vec3 lp[3]; lp[0]=vec3(uTilt.x*760.+230.,uTilt.y*760.+460.,760.); lp[1]=vec3(-uTilt.x*520.-430.,uTilt.y*300.+140.,560.); lp[2]=vec3(uTilt.x*300.+120.,-620.+uTilt.y*260.,640.);
-  float li[3]=float[3](1.,.6,.5); vec3 dif=vec3(0.); float spec=0.;
-  for(int i=0;i<3;i++){ vec3 H=normalize(lp[i]-vPos)+V; float ht=dot(H,T3)+g*.03, hr=abs(dot(H,R3)+g*.012), st=exp(-ht*ht*30.), wd=exp(-ht*ht*3.);
-    dif+=(spectral(1600.*hr)+.62*spectral(800.*hr)+.4*spectral(533.*hr))*(st+wd*.26)*li[i]; spec+=exp(-hr*hr*30.)*(st+wd*.18)*li[i]; }
-  float soft=.5+.5*dot(normalize(vPos.xy+1e-3),normalize(uTilt+vec2(.4,.9))), m=max(dif.r,max(dif.g,dif.b));
-  vec3 col=vec3(.80,.815,.84)*(.80+.20*soft+g*.05); col=col*(1.-.30*clamp(m,0.,1.))+dif*.55+spec*.35;
-  if(uBlank<.5){ vec3 pr=texture(uArt,vec2(q.x,-q.y)*.5+.5).rgb*(.93+.12*soft+g*.04), dn=dif/(m+.2); pr=mix(pr,pr*(.50+dn*.85)+dif*.09,clamp(m*.85,0.,.62)); pr+=spec*.17+dif*.055;
-    col=mix(col,pr,smoothstep(.185-aa,.185+aa,r)*smoothstep(.982+aa,.982-aa,r)); }
-  float a=A; if(r<.185){ col=vec3(.95,.96,.98)+spec*.2+dif*.1; a=A*.55; }      // clear plastic around the hole
-  col*=1.-.10*smoothstep(1.-2.5*aa,1.,r); o=vec4(clamp(col,0.,1.)*a,a)*uAlpha;
+  vec2 v=(gl_FragCoord.xy/128.-1.)*vec2(1.34,-1.34), p=v/max(length(v),.02); vec3 eye=normalize(vec3(-v.x,-.6-v.y,5.)), c=vec3(0.);
+  for(int i=0;i<60;i++){
+    bool top=i<44; float t=top?(float(i)+.5)/44.:(float(i)-43.5)/16.; vec2 at=top?mix(way(130.,3.45),way(58.,3.9),t):mix(way(-8.,3.6),way(-24.,3.8),t);
+    vec3 l=vec3(at-v,4.2); float far=length(l); vec2 h=eye.xy+l.xy/far; float aside=h.y*p.x-h.x*p.y; if(abs(aside)>.18)continue;
+    float nm=abs(dot(h,p))*1600.; c+=(spectrum(nm)+.5*spectrum(nm/2.)+.2*spectrum(nm/3.))*exp(-aside*aside/.0036)*(top?1.2/44.:.45/16.)*4.2/far;
+  }
+  float most=max(c.r,max(c.g,c.b))/.1055; o=vec4(most>0.?clamp(c*1.2*pow(most,-.38)/.1055/1.6,0.,1.):vec3(0.),1.);   // lifts the wide, faint fan opposite the lamp
+}`;
+  // The parts of a real CD, measured from its middle: a hole to .125, clear plastic to .300, a bare mirror to .372, the print to .962, a clear rim from .976
+  const DISC = `#version 300 es
+precision highp float; in vec2 vL; in vec3 vPos; out vec4 o; uniform mat3 uM; uniform float uSpin,uBlank,uAlpha,uShadow,uPx; uniform sampler2D uArt,uNoise,uLight;
+float aa;
+float ring(float l,float mid,float w){ float d=(l-mid)/max(w,.7*aa); return exp(-d*d); }
+float speck(vec2 q){ return textureLod(uNoise,q/256.,0.).r; }
+void main(){
+  vec2 v=vec2(vL.x,-vL.y); float l=max(length(v),1e-4); aa=max(fwidth(length(vL)),1e-4);
+  if(uShadow>0.){ float a=smoothstep(1.+uShadow,1.-uShadow*1.4,l)*uAlpha; o=vec4(vec3(.05,.06,.12)*a,a); return; }
+  float whole=smoothstep(1.,1.-1.6*aa,l)*smoothstep(.125-aa,.125+aa,l); if(whole<.004)discard;
+  float fine=clamp(uPx/280.,.25,1.), big=smoothstep(80.,220.,uPx);                               // the smallest details would only flicker on a small disc
+  vec2 turn=vec2(cos(uSpin),sin(uSpin)), q=vec2(turn.x*v.x+turn.y*v.y,turn.x*v.y-turn.y*v.x);     // the same place on the print
+  float way=atan(q.y,q.x)/6.28318, g=(speck(vec2(way*768.,l*494.))-.5)*fine, track=(speck(vec2(.5,l*300.))-.5)*fine;
+  vec2 rd=v/l, u=v+(rd+vec2(-rd.y,rd.x))*g*.035+clamp(vec2(uM[2].x,-uM[2].y)*1.3,-.28,.28)+.02*turn;   // tilting moves the light, and no disc lies quite flat
+  vec3 rainbow=textureLod(uLight,clamp(u*95.522+128.,1.,255.)/256.,0.).rgb*1.6; float m=min(max(rainbow.r,max(rainbow.g,rainbow.b)),1.);
+  float a=dot(rd,vec2(-.07,-.998)), b=dot(rd,vec2(.96,.28)), sheen=.16+.70*pow(a*a,2.5)+.22*pow(b*b,4.), lit=-dot(rd,vec2(.10,.99));
+  vec3 c=1.-(1.-vec3(.84,.852,.875)*(.58+.46*sheen+g*.05+track*.035)*(1.-.42*m))*(1.-min(rainbow*.8,1.));
+  float inked=smoothstep(.372-aa,.372+aa,l)*smoothstep(.962+aa,.962-aa,l)*(1.-uBlank);
+  vec3 print=texture(uArt,q*.5+.5).rgb*(.84+.20*sheen+g*.03+track*.02)*(1.-.60*m+.85*min(rainbow,1.3));   // the light tints what is bright
+  print=1.-(1.-min(print,1.))*(1.-min(rainbow*.5,.92))*(1.-.05*sheen); c=mix(c,print,inked);          // and shines over what is dark
+  if(l<.372){                                                                                       // the bare mirror, with the maker's code
+    float w=way+.5, code=0.; if(l>.325&&l<.343&&w>.10&&w<.34)code=step(.45,speck(vec2(floor(w*560.)+.5,40.5))); if(l>.327&&l<.341&&w>.40&&w<.52)code=step(.5,speck(vec2(floor(w*420.)+.5,floor((l-.327)/.0036)+90.5)));
+    c=mix(vec3(.80,.812,.835)*(.40+.62*sheen)*(1.-.28*code*big)+rainbow*.05,c,smoothstep(.360-aa,.360+aa,l));
+  }
+  c*=(1.-.35*big*ring(l,.366,.004))*(1.-.12*ring(l,.968,.006));
+  float solid=smoothstep(.300-aa,.300+aa,l)*smoothstep(.976+aa,.976-aa,l); vec4 disc=vec4(clamp(c,0.,1.),1.);
+  if(solid<1.){                                                                                     // clear plastic, seen by the light on its moulded edges
+    float up=max(lit,0.), down=max(-lit,0.), glow=.09+.13*sheen, dark=0.;
+    if(l<.31){ glow+=ring(l,.133,.006)*(.25+.45*up)+big*(ring(l,.182,.0028)*.16+ring(l,.262,.006)*(.12+.55*up)+ring(l,.284,.005)*(.08+.40*down)); dark=ring(l,.141,.006)*.22*down+big*(ring(l,.187,.003)*.14+ring(l,.274,.006)*(.10+.28*up)+ring(l,.296,.004)*.30); }
+    else { glow+=ring(l,.9955,.004)*(.30+.55*up+.2*down); dark=ring(l,.979,.004)*.32; }
+    vec3 s=clamp(glow+rainbow*.1,0.,1.); disc=mix(vec4(s,1.-.9*(1.-min(dark,1.))*(1.-max(s.r,max(s.g,s.b)))),disc,solid);
+  }
+  o=disc*whole*uAlpha;
 }`;
   const GLASS = `#version 300 es
 precision highp float; precision highp int; uniform vec2 uRes; uniform float uDpr; uniform int uN; uniform vec4 uBox[${MAX}],uShape[${MAX}],uOpt[${MAX}]; uniform float uOn[${MAX}]; uniform vec3 uG; uniform sampler2D uScene; out vec4 o;
@@ -114,12 +144,19 @@ void main(){
       gl.uniform2f(u.uRes, o.w, o.h); gl.uniform1f(u.uDpr, o.dpr); gl.uniform4f(u.uA, ...o.a, 1); gl.uniform4f(u.uB, ...(o.b || [0, 0, 1]), o.b ? 1 : 0); gl.uniform2f(u.uPlain, +(o.plainA || 0), +(o.plainB || 0)); gl.uniform1f(u.uMelt, o.melt ?? 1); gl.uniform1f(u.uRow, o.row || 0);   // row 1: in a bar as tall as the cover, melting to the right only
       gl.uniform1f(u.uTime, o.time || 0); gl.uniform3f(u.uTheme, ...o.theme); gl.uniform2f(u.uFade, ...o.fade); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    // works the light out on first use, and gives it as a picture for the small disc in the bar
+    light() {
+      if (this.lit) return this.lit; const gl = this.gl, S = 256, { p } = this._link(LIGHT), f = gl.createFramebuffer(), px = new Uint8Array(S * S * 4), c = Object.assign(document.createElement('canvas'), { width: S, height: S });
+      this.lightTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.lightTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); this._wrap(gl.LINEAR, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.lightTex, 0); gl.viewport(0, 0, S, S); gl.disable(gl.BLEND); gl.useProgram(p); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteProgram(p); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px.buffer), S, S), 0, 0); return (this.lit = c.toDataURL());
+    }
     // discs drawn over the scene, before the glass: {x, y, r, rx, ry, spin, tex, alpha}
-    discs(list, tilt) {
+    discs(list) {
       const gl = this.gl; if (!this.d) { this.d = this._link(DISC, DISC_VS); const px = new Uint8Array(65536 * 4); let s = 7; for (let i = 0; i < px.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; px[i] = s >>> 24; } this.noise = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.noise); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); }
-      const { p, u } = this.d; gl.useProgram(p); gl.uniform1i(u.uArt, 0); gl.uniform1i(u.uNoise, 3); gl.uniform2f(u.uRes, this.o.w, this.o.h); gl.uniform2f(u.uTilt, ...tilt); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0);
+      const { p, u } = this.d; gl.useProgram(p); gl.uniform1i(u.uArt, 0); gl.uniform1i(u.uNoise, 3); gl.uniform1i(u.uLight, 6); gl.uniform2f(u.uRes, this.o.w, this.o.h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0);
       for (const d of list) {
-        const sx = Math.sin(d.rx), cx = Math.cos(d.rx), sy = Math.sin(d.ry), cy = Math.cos(d.ry); gl.uniformMatrix3fv(u.uM, false, [cy, -sy * sx, -sy * cx, 0, cx, -sx, sy, cy * sx, cy * cx]); gl.uniform1f(u.uR, d.r); if (d.tex) gl.bindTexture(gl.TEXTURE_2D, d.tex.art); gl.uniform1f(u.uBlank, d.tex ? 0 : 1); gl.uniform1f(u.uSpin, d.spin);
+        const sx = Math.sin(d.rx), cx = Math.cos(d.rx), sy = Math.sin(d.ry), cy = Math.cos(d.ry); gl.uniformMatrix3fv(u.uM, false, [cy, -sy * sx, -sy * cx, 0, cx, -sx, sy, cy * sx, cy * cx]); gl.uniform1f(u.uR, d.r); gl.uniform1f(u.uPx, d.r * this.o.dpr); if (d.tex) gl.bindTexture(gl.TEXTURE_2D, d.tex.art); gl.uniform1f(u.uBlank, d.tex ? 0 : 1); gl.uniform1f(u.uSpin, d.spin);
         for (const [s, dy, a] of [[.30, .13, .30], [.05, .015, .18], [0, 0, 1]]) { gl.uniform1f(u.uPad, s ? 1.4 : 1.01); gl.uniform1f(u.uShadow, s); gl.uniform1f(u.uAlpha, a * d.alpha); gl.uniform2f(u.uC, d.x, d.y + d.r * dy); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       }
       gl.disable(gl.BLEND);

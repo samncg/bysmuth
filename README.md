@@ -99,7 +99,7 @@ The sound comes from the Spotify app, so Bysmuth can't promise lossless playback
 
 **[Try it here](https://samncg.github.io/bysmuth/)**, best in Chrome or Edge.
 
-This interactive concept came before the app. It has made-up albums, plays music made in the browser, and lets you import your own files, which never leave your device. The app has moved on since, so some things look different there.
+This interactive concept came before the app. It has made-up albums, plays music made in the browser, and lets you import your own files, which never leave your device. The CD is the same as in the app. Other things have moved on since, so they look different there.
 
 To run it from this repository, with Python installed, use `python -m http.server 4174 --directory concept-glass` and open <http://localhost:4174>. The very first idea, brushed metal like an old console, is in `concept`.
 
